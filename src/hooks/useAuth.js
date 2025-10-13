@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { http } from "../api";
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -19,21 +20,11 @@ export const useAuth = () => {
 
   const register = async (name, email, password) => {
     try {
-      const response = await fetch("http://localhost:3000/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
+      await http.post("auth/register", {
           name,
           email,
           password,
-        }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        throw new Error("HTTP Error: ", response.status);
-      }
-
+        });
       return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
@@ -42,22 +33,12 @@ export const useAuth = () => {
 
   const login = async (email, password) => {
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
-        method: "POST",
-        body: JSON.stringify({
+      const response = await http.post("auth/login", {
           email,
           password,
-        }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        throw new Error("HTTP Error: ", response.status);
-      }
-
-      const data = await response.json();
-
+        });
+        
+      const data = response.data;
       setUser(data.user);
       localStorage.setItem("auth_user", JSON.stringify(data.user));
       localStorage.setItem("access_token", data.access_token);
